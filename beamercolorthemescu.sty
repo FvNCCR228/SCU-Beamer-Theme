@@ -1,6 +1,5 @@
-% This is file `beamercolorthemescu.sty'.
+% This is file `beamercolorthemescu.sty', Original Version: 2022/03/10 v1.2a.
 % Copyright (C) 2021-2026 by Linrong Wu.
-% Version: 2026/05/20 v2.1c (Original Version: 2022/03/10 v1.2a).
 %
 % This file may be distributed and/or modified
 %
@@ -13,7 +12,11 @@
 % !请勿轻易改动此文档中代码.
 %%%% ----------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[1995/12/01]
-\ProvidesPackage{beamercolorthemescu}[2026/05/20 v2.1c, SCU Beamer Theme(Color Theme)]
+\ProvidesExplPackage
+  {beamercolorthemescu}
+  {2026/12/20}
+  {v2.1h}
+  {SCU~Beamer~Theme~(Color~Theme)}
 %%%% ----------------------------------------------------------------
 
 
@@ -21,7 +24,7 @@
 % Declare of Options
 % Confirmed in v1.3c(2024/04/16).
 % Established in v1.2a(2022/03/10).
-% Updated in v1.3a(2022/03/16), v1.3b(2022/04/13).
+% Updated in v1.3a(2022/03/16), v1.3b(2022/04/13), v2.1h(2026/12/20).
 % ----------------
 % CMD:: \DeclareOptionBeamer  - 声明参数.
 % CMD:: \ExecuteOptionsBeamer - 预执行参数.
@@ -29,7 +32,8 @@
 % ----------------
 % KEY:: ColorDisplay.
 % VALUE:: JXred | BSblue | Custom.
-\DeclareOptionBeamer{ColorDisplay}{\def\beamer@scu@ColorDisplay{#1}}
+\DeclareOptionBeamer{ColorDisplay}
+  { \tl_set:cn { beamer@scu@ColorDisplay } {#1} }
 
 \ExecuteOptionsBeamer{ColorDisplay=JXred}
 \ProcessOptionsBeamer
@@ -93,7 +97,7 @@
 % Beamer Theme Color Mode Layout
 % Confirmed in v2.1c(2026/05/20).
 % Established in v1.3a(2022/03/16).
-% Updated in v1.3c(2024/04/16), v2.1c(2026/05/20).
+% Updated in v1.3c(2024/04/16), v2.1c(2026/05/20), v2.1h(2026/12/20).
 % ----------------
 % | PrimaryC | AuxiliaryC | SecondaryAuxiliaryC | IntersperseC ||
 % | 主题色    | 辅助色     | 第二辅助色           | 点缀色        |
@@ -104,51 +108,72 @@
 % | BlockDefinitionC | BlockLemmaC | BlockConditionC |
 % | Definition 区块色 | Lemma 区块色| Condition 区块色 |
 % ----------------
-\if\EqualOptionsBeamer{ColorDisplay}{JXred}%
-	\colorlet{PrimaryC}           {scured}
-	\colorlet{AuxiliaryC}         {scugrey50}
-	\colorlet{SecondaryAuxiliaryC}{scugrey}
-	\colorlet{IntersperseC}       {scured40}
-	\colorlet{NomalTextC}         {black}
-	\colorlet{AlertedTextC}       {scured90}
-	\colorlet{BackgroundC}        {white}
-	\colorlet{BlockExampleC}      {scugrey!80!black}
-	\colorlet{BlockDefinitionC}   {scublue}
-	\colorlet{BlockLemmaC}        {scugreen}
-	\colorlet{BlockConditionC}    {scuyellow}
-	\colorlet{HighlightCodeLineC} {scured10}
-\else\if\EqualOptionsBeamer{ColorDisplay}{BSblue}%
-	\colorlet{PrimaryC}           {scublue}
-	\colorlet{AuxiliaryC}         {scugrey50}
-	\colorlet{SecondaryAuxiliaryC}{scugrey}
-	\colorlet{IntersperseC}       {scublue40}
-	\colorlet{NomalTextC}         {black}
-	\colorlet{AlertedTextC}       {scublue90}
-	\colorlet{BackgroundC}        {white}
-	\colorlet{BlockExampleC}      {scugrey!80!black}
-	\colorlet{BlockDefinitionC}   {scured}
-	\colorlet{BlockLemmaC}        {scugreen}
-	\colorlet{BlockConditionC}    {scuyellow}
-	\colorlet{HighlightCodeLineC} {scublue10}
-\else\if\EqualOptionsBeamer{ColorDisplay}{Custom}%
-	\def\beamer@scu@colorprovide#1#2{%
-		% #1:: colorname.
-		% #2:: set color.
-		\@ifundefined{\string\color@#1}{\colorlet{#1}{#2}}{}%
-	}
-	\beamer@scu@colorprovide{PrimaryC}           {scured}
-	\beamer@scu@colorprovide{AuxiliaryC}         {scugrey50}
-	\beamer@scu@colorprovide{SecondaryAuxiliaryC}{scugrey}
-	\beamer@scu@colorprovide{IntersperseC}       {scured60}
-	\beamer@scu@colorprovide{NomalTextC}         {black}
-	\beamer@scu@colorprovide{AlertedTextC}       {scured90}
-	\beamer@scu@colorprovide{BackgroundC}        {white}
-	\beamer@scu@colorprovide{BlockExampleC}      {scugrey!80!black}
-	\beamer@scu@colorprovide{BlockDefinitionC}   {scublue}
-	\beamer@scu@colorprovide{BlockLemmaC}        {scugreen}
-	\beamer@scu@colorprovide{BlockConditionC}    {scuyellow}
-	\beamer@scu@colorprovide{HighlightCodeLineC} {scured10}
-\fi\fi\fi
+% DEF:: Custom 颜色模式下, 尚未定义时设置颜色 - \__scu_color_provide:nn.
+% #1:: 需定义的语义颜色名称 (colorname), 如 PrimaryC.
+% #2:: 默认颜色设置 (color expression), 如 scured; 若 #1 已由用户定义则保持原值.
+% 注: xcolor 内部以 \color@<name> 形式保存已定义颜色, 此处检测同名控制序列是否存在.
+\cs_new_protected:Npn \__scu_color_provide:nn #1#2
+  {
+    \cs_if_exist:cF { \c_backslash_str color@#1 } { \colorlet {#1} {#2} }
+  }
+
+% TL:: 保存当前 ColorDisplay 选项取值 - \l__scu_color_display_tl.
+\tl_new:N \l__scu_color_display_tl
+% 取出选项处理阶段写入的 \beamer@scu@ColorDisplay 值并存入变量.
+\tl_set_eq:NN \l__scu_color_display_tl \beamer@scu@ColorDisplay
+
+% 根据 ColorDisplay 取值设置各语义颜色.
+\str_case:Vn \l__scu_color_display_tl
+  {
+    % JXred: 锦绣红主题.
+    { JXred }
+      {
+        \colorlet {PrimaryC}            {scured}
+        \colorlet {AuxiliaryC}          {scugrey50}
+        \colorlet {SecondaryAuxiliaryC} {scugrey}
+        \colorlet {IntersperseC}        {scured40}
+        \colorlet {NomalTextC}          {black}
+        \colorlet {AlertedTextC}        {scured90}
+        \colorlet {BackgroundC}         {white}
+        \colorlet {BlockExampleC}       {scugrey!80!black}
+        \colorlet {BlockDefinitionC}    {scublue}
+        \colorlet {BlockLemmaC}         {scugreen}
+        \colorlet {BlockConditionC}     {scuyellow}
+        \colorlet {HighlightCodeLineC}  {scured10}
+      }
+    % BSblue: 宝石蓝主题.
+    { BSblue }
+      {
+        \colorlet {PrimaryC}            {scublue}
+        \colorlet {AuxiliaryC}          {scugrey50}
+        \colorlet {SecondaryAuxiliaryC} {scugrey}
+        \colorlet {IntersperseC}        {scublue40}
+        \colorlet {NomalTextC}          {black}
+        \colorlet {AlertedTextC}        {scublue90}
+        \colorlet {BackgroundC}         {white}
+        \colorlet {BlockExampleC}       {scugrey!80!black}
+        \colorlet {BlockDefinitionC}    {scured}
+        \colorlet {BlockLemmaC}         {scugreen}
+        \colorlet {BlockConditionC}     {scuyellow}
+        \colorlet {HighlightCodeLineC}  {scublue10}
+      }
+    % Custom: 保留用户已定义的颜色, 未定义时使用默认值补齐.
+    { Custom }
+      {
+        \__scu_color_provide:nn {PrimaryC}            {scured}
+        \__scu_color_provide:nn {AuxiliaryC}          {scugrey50}
+        \__scu_color_provide:nn {SecondaryAuxiliaryC} {scugrey}
+        \__scu_color_provide:nn {IntersperseC}        {scured60}
+        \__scu_color_provide:nn {NomalTextC}          {black}
+        \__scu_color_provide:nn {AlertedTextC}        {scured90}
+        \__scu_color_provide:nn {BackgroundC}         {white}
+        \__scu_color_provide:nn {BlockExampleC}       {scugrey!80!black}
+        \__scu_color_provide:nn {BlockDefinitionC}    {scublue}
+        \__scu_color_provide:nn {BlockLemmaC}         {scugreen}
+        \__scu_color_provide:nn {BlockConditionC}     {scuyellow}
+        \__scu_color_provide:nn {HighlightCodeLineC}  {scured10}
+      }
+  }
 % ----------------
 
 
@@ -156,53 +181,53 @@
 % Beamer Theme Color Layout
 % Confirmed in v1.3e(2024/10/31).
 % Established in v1.2a(2022/03/10).
-% Updated in v1.3a(2022/03/16), v1.3c(2024/04/16), v1.3e(2024/10/31).
+% Updated in v1.3a(2022/03/16), v1.3c(2024/04/16), v1.3e(2024/10/31), v2.1h(2026/12/20).
 % ----------------
 % 基本颜色设置.
 \setbeamercolor{structure}{fg=PrimaryC}
-\setbeamercolor{background canvas}{bg=BackgroundC}
+\setbeamercolor{background~canvas}{bg=BackgroundC}
 
 % 调色板颜色设置.
-\setbeamercolor{palette primary}   {fg=BackgroundC, bg=PrimaryC}
-\setbeamercolor{palette secondary} {fg=NomalTextC}
-\setbeamercolor{palette tertiary}  {fg=AlertedTextC}
-\setbeamercolor{palette quaternary}{fg=AuxiliaryC, bg=IntersperseC}
+\setbeamercolor{palette~primary}   {fg=BackgroundC, bg=PrimaryC}
+\setbeamercolor{palette~secondary} {fg=NomalTextC}
+\setbeamercolor{palette~tertiary}  {fg=AlertedTextC}
+\setbeamercolor{palette~quaternary}{fg=AuxiliaryC, bg=IntersperseC}
 
 % 页眉页脚颜色设置.
-\setbeamercolor{section in head/foot}    {parent=palette primary}
-\setbeamercolor{subsection in head/foot} {parent=structure}
+\setbeamercolor{section~in~head/foot}    {parent=palette~primary}
+\setbeamercolor{subsection~in~head/foot} {parent=structure}
 \setbeamercolor{frametitle}              {parent=structure}
-\setbeamercolor{framesubtitle}           {parent=palette tertiary}
-\setbeamercolor{author in head/foot}     {parent=palette secondary}
-\setbeamercolor{title in head/foot}      {parent=structure}
-\setbeamercolor{framenumber in head/foot}{parent=structure}
+\setbeamercolor{framesubtitle}           {parent=palette~tertiary}
+\setbeamercolor{author~in~head/foot}     {parent=palette~secondary}
+\setbeamercolor{title~in~head/foot}      {parent=structure}
+\setbeamercolor{framenumber~in~head/foot}{parent=structure}
 
 % 封页颜色设置.
-\setbeamercolor{title}          {bg=BackgroundC, fg=PrimaryC}
-\setbeamercolor{subtitle}       {bg=BackgroundC, fg=PrimaryC}
-%\setbeamercolor{author}         {fg=white,bg=}
-%\setbeamercolor{date}           {fg=white,bg=}
+\setbeamercolor{title}   {bg=BackgroundC, fg=PrimaryC}
+\setbeamercolor{subtitle}{bg=BackgroundC, fg=PrimaryC}
+%\setbeamercolor{author}{fg=white, bg=}
+%\setbeamercolor{date}{fg=white, bg=}
 \setbeamercolor{titlepageheader}{bg=white, fg=black}
 \setbeamercolor{titlepagefooter}{bg=white, fg=black}
 
 % 区块颜色设置.
-\setbeamercolor*{block title}        {parent=palette primary}
-\setbeamercolor*{block body}         {fg=, bg=scured40}
-\setbeamercolor*{block title example}{fg=white, bg=scublue}
-\setbeamercolor*{block body example} {fg=, bg=scublue40}
-\setbeamercolor*{block title alerted}{parent=palette primary}
-\setbeamercolor*{block body alerted} {fg=, bg=scured40}
+\setbeamercolor*{block~title}        {parent=palette~primary}
+\setbeamercolor*{block~body}         {fg=, bg=scured40}
+\setbeamercolor*{block~title~example}{fg=white, bg=scublue}
+\setbeamercolor*{block~body~example} {fg=, bg=scublue40}
+\setbeamercolor*{block~title~alerted}{parent=palette~primary}
+\setbeamercolor*{block~body~alerted} {fg=, bg=scured40}
 
 % 列表颜色设置.
 \setbeamercolor{item}                {parent=structure}
-\setbeamercolor{item projected}      {parent=structure}
-\setbeamercolor{enumerate item}      {parent=structure}
-\setbeamercolor{enumerate subitem}   {parent=structure}
-\setbeamercolor{enumerate subsubitem}{parent=structure}
+\setbeamercolor{item~projected}      {parent=structure}
+\setbeamercolor{enumerate~item}      {parent=structure}
+\setbeamercolor{enumerate~subitem}   {parent=structure}
+\setbeamercolor{enumerate~subsubitem}{parent=structure}
 
 % 文本颜色设置.
-\setbeamercolor*{normal text} {parent=palette secondary}
-\setbeamercolor*{alerted text}{parent=palette tertiary}
+\setbeamercolor*{normal~text} {parent=palette~secondary}
+\setbeamercolor*{alerted~text}{parent=palette~tertiary}
 % ----------------
 
 
