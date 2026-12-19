@@ -37,6 +37,11 @@
 
 \ExecuteOptionsBeamer{ColorDisplay=JXred}
 \ProcessOptionsBeamer
+
+% TL:: 保存当前 ColorDisplay 选项取值 - \l__scu_color_display_tl.
+\tl_new:N \l__scu_color_display_tl
+% 取出选项处理阶段写入的 \beamer@scu@ColorDisplay 值并存入变量.
+\tl_set_eq:NN \l__scu_color_display_tl \beamer@scu@ColorDisplay
 % ----------------
 
 
@@ -116,11 +121,6 @@
   {
     \cs_if_exist:cF { \c_backslash_str color@#1 } { \colorlet {#1} {#2} }
   }
-
-% TL:: 保存当前 ColorDisplay 选项取值 - \l__scu_color_display_tl.
-\tl_new:N \l__scu_color_display_tl
-% 取出选项处理阶段写入的 \beamer@scu@ColorDisplay 值并存入变量.
-\tl_set_eq:NN \l__scu_color_display_tl \beamer@scu@ColorDisplay
 
 % 根据 ColorDisplay 取值设置各语义颜色.
 \str_case:Vn \l__scu_color_display_tl

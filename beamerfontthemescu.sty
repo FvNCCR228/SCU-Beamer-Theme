@@ -44,6 +44,15 @@
   MathFont=LM%
 }
 \ProcessOptionsBeamer
+
+% TL:: 保存当前 FontTheme 选项取值 - \l__scu_font_theme_tl.
+\tl_new:N \l__scu_font_theme_tl
+% 取出选项处理阶段写入的 \beamer@scu@FontTheme 值并存入变量.
+\tl_set_eq:NN \l__scu_font_theme_tl \beamer@scu@FontTheme
+% TL:: 保存当前 MathFont 选项取值 - \l__scu_math_font_tl.
+\tl_new:N \l__scu_math_font_tl
+% 取出选项处理阶段写入的 \beamer@scu@MathFont 值并存入变量.
+\tl_set_eq:NN \l__scu_math_font_tl \beamer@scu@MathFont
 % ----------------
 
 
@@ -57,15 +66,6 @@
 % 于 v1.2a(2022/03/10) 设置主题数学字体选项 MathFont.
 % 于 v2.1c(2026/05/20) 从主主题文件独立, 设置 FontTheme 与 MathFont 选项. 定义 FontTheme(系统/字体包/本地/Custom) 与 MathFont(含<custom>) 两类参数, 可按需切换 sans/mono/CJK 字体族. 补充 Latin Modern Mono 字体的 Italic 字形为 Slanted, 补齐 Latin Modern Sans 的 Small Caps 字形 (使用 NewComputerModern, 部分涉及 FakeBold), 补齐 Helvetica 的 Small Caps 字形 (使用 TeX Gyre Heros, 没有 Mac 测试我随便补了个 TeX 自带的近似字体).
 % ----------------
-% TL:: 保存当前 FontTheme 选项取值 - \l__scu_font_theme_tl.
-\tl_new:N \l__scu_font_theme_tl
-% 取出选项处理阶段写入的 \beamer@scu@FontTheme 值并存入变量.
-\tl_set_eq:NN \l__scu_font_theme_tl \beamer@scu@FontTheme
-% TL:: 保存当前 MathFont 选项取值 - \l__scu_math_font_tl.
-\tl_new:N \l__scu_math_font_tl
-% 取出选项处理阶段写入的 \beamer@scu@MathFont 值并存入变量.
-\tl_set_eq:NN \l__scu_math_font_tl \beamer@scu@MathFont
-
 % 自动检测操作系统 (Auto), 无需手动设置.
 \str_if_eq:VnT \l__scu_font_theme_tl { Auto }
   {
