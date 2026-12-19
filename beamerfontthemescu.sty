@@ -45,14 +45,14 @@
 }
 \ProcessOptionsBeamer
 
-% TL:: 保存当前 FontTheme 选项取值 - \l__scu_font_theme_tl.
-\tl_new:N \l__scu_font_theme_tl
+% TL:: 保存当前 FontTheme 选项取值 - \l__scu_option_font_theme_tl.
+\tl_new:N \l__scu_option_font_theme_tl
 % 取出选项处理阶段写入的 \beamer@scu@FontTheme 值并存入变量.
-\tl_set_eq:NN \l__scu_font_theme_tl \beamer@scu@FontTheme
-% TL:: 保存当前 MathFont 选项取值 - \l__scu_math_font_tl.
-\tl_new:N \l__scu_math_font_tl
+\tl_set_eq:NN \l__scu_option_font_theme_tl \beamer@scu@FontTheme
+% TL:: 保存当前 MathFont 选项取值 - \l__scu_option_math_font_tl.
+\tl_new:N \l__scu_option_math_font_tl
 % 取出选项处理阶段写入的 \beamer@scu@MathFont 值并存入变量.
-\tl_set_eq:NN \l__scu_math_font_tl \beamer@scu@MathFont
+\tl_set_eq:NN \l__scu_option_math_font_tl \beamer@scu@MathFont
 % ----------------
 
 
@@ -67,22 +67,22 @@
 % 于 v2.1c(2026/05/20) 从主主题文件独立, 设置 FontTheme 与 MathFont 选项. 定义 FontTheme(系统/字体包/本地/Custom) 与 MathFont(含<custom>) 两类参数, 可按需切换 sans/mono/CJK 字体族. 补充 Latin Modern Mono 字体的 Italic 字形为 Slanted, 补齐 Latin Modern Sans 的 Small Caps 字形 (使用 NewComputerModern, 部分涉及 FakeBold), 补齐 Helvetica 的 Small Caps 字形 (使用 TeX Gyre Heros, 没有 Mac 测试我随便补了个 TeX 自带的近似字体).
 % ----------------
 % 自动检测操作系统 (Auto), 无需手动设置.
-\str_if_eq:VnT \l__scu_font_theme_tl { Auto }
+\str_if_eq:VnT \l__scu_option_font_theme_tl { Auto }
   {
     \file_if_exist:nTF { /Library/Keychains/System.keychain }
-      { \tl_set:Nn \l__scu_font_theme_tl { Mac } }
+      { \tl_set:Nn \l__scu_option_font_theme_tl { Mac } }
       {
         \file_if_exist:nTF { C:/Windows/System32/cmd.exe }
-          { \tl_set:Nn \l__scu_font_theme_tl { Win } }
-          { \tl_set:Nn \l__scu_font_theme_tl { Ubuntu } }
+          { \tl_set:Nn \l__scu_option_font_theme_tl { Win } }
+          { \tl_set:Nn \l__scu_option_font_theme_tl { Ubuntu } }
       }
   }
-\tl_set_eq:NN \beamer@scu@FontTheme \l__scu_font_theme_tl% 设置 \beamer@scu@FontTheme.
+\tl_set_eq:NN \beamer@scu@FontTheme \l__scu_option_font_theme_tl% 设置 \beamer@scu@FontTheme.
 
 % 主字体(无衬线) / CJK 字体设置.
 %% 参考::
 %% https://tex.stackexchange.com/questions/468795
-\str_case:Vn \l__scu_font_theme_tl
+\str_case:Vn \l__scu_option_font_theme_tl
   {
     { Ubuntu }
       {
@@ -282,12 +282,12 @@
   }
 
 % 数学字体设置.
-\str_case:VnF \l__scu_math_font_tl
+\str_case:VnF \l__scu_option_math_font_tl
   {
     { XITS } { \setmathfont { XITS~Math } }%              math      - XITS
     { LM }   { \setmathfont { Latin~Modern~Math } }%      math      - Latin Modern
   }
-  { \exp_args:NV \setmathfont \l__scu_math_font_tl }%     math      - <custom>
+  { \exp_args:NV \setmathfont \l__scu_option_math_font_tl }%     math      - <custom>
 % ----------------
 
 

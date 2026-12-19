@@ -38,10 +38,10 @@
 \ExecuteOptionsBeamer{ColorDisplay=JXred}
 \ProcessOptionsBeamer
 
-% TL:: 保存当前 ColorDisplay 选项取值 - \l__scu_color_display_tl.
-\tl_new:N \l__scu_color_display_tl
+% TL:: 保存当前 ColorDisplay 选项取值 - \l__scu_option_color_display_tl.
+\tl_new:N \l__scu_option_color_display_tl
 % 取出选项处理阶段写入的 \beamer@scu@ColorDisplay 值并存入变量.
-\tl_set_eq:NN \l__scu_color_display_tl \beamer@scu@ColorDisplay
+\tl_set_eq:NN \l__scu_option_color_display_tl \beamer@scu@ColorDisplay
 % ----------------
 
 
@@ -71,11 +71,11 @@
 % CMD:: \definecolor - 依据颜色代码定义新颜色.
 % CMD:: \colorlet    - 依据已有颜色延申新颜色.
 % ----------------
-% DEF:: 定义基色并生成其 10%--90% 浅色变体 - \__scu_define_color:nnn.
+% DEF:: 定义基色并生成其 10%--90% 浅色变体 - \__scu_color_define:nnn.
 % #1:: 颜色名称 (colorname), 如 scured.
 % #2:: 颜色模式 (colormodel), 如 cmyk.
 % #3:: 颜色值 (colorspec), 如 0.12,0.92,0.95,0.20.
-\cs_new_protected:Npn \__scu_define_color:nnn #1#2#3
+\cs_new_protected:Npn \__scu_color_define:nnn #1#2#3
   {
     \definecolor {#1} {#2} {#3}
     \int_step_inline:nnnn { 10 } { 10 } { 90 }
@@ -83,15 +83,15 @@
   }
 
 % COLOR:: 锦绣红 - scured    - CMYK(12,92,95,20).
-\__scu_define_color:nnn {scured}    {cmyk} {0.12,0.92,0.95,0.20}
+\__scu_color_define:nnn {scured}    {cmyk} {0.12,0.92,0.95,0.20}
 % COLOR:: 优雅灰 - scugrey   - CMYK(47,37,37,20).
-\__scu_define_color:nnn {scugrey}   {cmyk} {0.47,0.37,0.37,0.00}
+\__scu_color_define:nnn {scugrey}   {cmyk} {0.47,0.37,0.37,0.00}
 % COLOR:: 宝石蓝 - scublue   - CMYK(100,60,0,15).
-\__scu_define_color:nnn {scublue}   {cmyk} {1.00,0.60,0.00,0.15}
+\__scu_color_define:nnn {scublue}   {cmyk} {1.00,0.60,0.00,0.15}
 % COLOR:: 荷叶绿 - scugreen  - CMYK(100,0,90,15).
-\__scu_define_color:nnn {scugreen}  {cmyk} {1.00,0.00,0.90,0.15}
+\__scu_color_define:nnn {scugreen}  {cmyk} {1.00,0.00,0.90,0.15}
 % COLOR:: 银杏黄 - scuyellow - CMYK(0,40,100,15).
-\__scu_define_color:nnn {scuyellow} {cmyk} {0.00,0.40,1.00,0.15}
+\__scu_color_define:nnn {scuyellow} {cmyk} {0.00,0.40,1.00,0.15}
 % ----------------
 
 
@@ -123,7 +123,7 @@
   }
 
 % 根据 ColorDisplay 取值设置各语义颜色.
-\str_case:Vn \l__scu_color_display_tl
+\str_case:Vn \l__scu_option_color_display_tl
   {
     % JXred: 锦绣红主题.
     { JXred }
