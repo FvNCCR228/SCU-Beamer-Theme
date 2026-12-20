@@ -84,6 +84,71 @@
 
 
 % ----------------
+% Declare of Errors
+% Confirmed in v2.1h(2026/12/20).
+% Established in v2.1h(2026/12/20).
+% ----------------
+% 于 v2.1h(2026/12/20) 启用 expl3 语法并集中定义错误消息与校验命令.
+% ----------------
+\ExplSyntaxOn
+
+% DEF:: 配置致命错误的输出环境 - \__scu_error_prepare_fatal:.
+\cs_new_protected:Npn \__scu_error_prepare_fatal:
+  {
+    % 旧版 expl3 可能没有该变量, 存在时才设置以防止消息折行.
+    \int_if_exist:NT \l_iow_line_count_int
+      { \int_set:Nn \l_iow_line_count_int { 1000 } }
+    % 手动补上该行, 供 LaTeX Workshop 解析 stdout 并显示到问题面板.
+    \iow_term:n { No~pages~of~output. }
+  }
+
+% 生成展开第三个消息参数的致命错误变体.
+\cs_generate_variant:Nn \msg_fatal:nnnnn { nnnnx }
+% DEF:: 校验选项取值, 非法时立即中止编译 - \__scu_error_option_check:nnn.
+% #1:: 选项名 (option name), 如 ColorDisplay.
+% #2:: 选项值 (option value), 如 Custom1.
+% #3:: 合法取值列表 (valid value clist), 如 JXred, BSblue, Custom.
+\cs_new_protected:Npn \__scu_error_option_check:nnn #1#2#3
+  {
+    \clist_if_in:nnF {#3} {#2}
+      {
+        \__scu_error_prepare_fatal:
+        \msg_fatal:nnnnx { beamerthemescu } { invalid-option-value }
+          {#1} {#2} { \clist_use:nn {#3} { ,~ } }
+      }
+  }
+
+% ERR:: 定义非法选项取值时的通用错误 - invalid-option-value.
+% 注:: 错误消息中的 #1 为选项名占位符, #2 为选项值占位符, #3 为合法取值说明占位符.
+\msg_new:nnnn { beamerthemescu } { invalid-option-value }
+  {
+    Invalid~value~'#2'~for~option~'#1'.\\
+    You~used:\\\c_backslash_str usetheme[#1=#2]{scu}.\\\\
+    Supported~values:\\#3.\\\\
+    Please~check~the~option~values~passed~to~the~theme.
+  }
+  { Please~check~the~option~values~passed~to~the~theme. }
+
+% ERR:: 定义 Custom 字体主题缺少扩展命令时的致命错误 - custom-fonttheme.
+\msg_new:nnnn { beamerthemescu } { custom-fonttheme }
+  {
+    Custom~font~theme~requires~an~extension~command.\\
+    You~used:\\\c_backslash_str usetheme[FontTheme=Custom]{scu}.\\\\
+    Define~the~missing~command~before~calling~\c_backslash_str usetheme:\\\c_backslash_str beamer@scu@fontextend\\\\
+    For~example:\\
+    \c_backslash_str makeatletter\\
+    \c_backslash_str def\c_backslash_str beamer@scu@fontextend
+      \c_left_brace_str ...\c_right_brace_str\\
+    \c_backslash_str makeatother\\\\
+    Please~check~the~Custom~font~theme~extension~command.
+  }
+  {
+    Define~\c_backslash_str beamer@scu@fontextend~before~calling~\c_backslash_str usetheme.
+  }
+% ----------------
+
+
+% ----------------
 % Declare of Options
 % Confirmed in v2.1e(2026/06/16).
 % Established in v1.0a(2021/12/03).
