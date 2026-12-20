@@ -1,6 +1,5 @@
-% This is file `beamerthemescu.sty'.
+% This is file `beamerthemescu.sty', Original Version: 2021/11/30 v1.0a.
 % Copyright (C) 2021-2026 by Linrong Wu.
-% Version: 2026/06/26 v2.1g (Original Version: 2021/11/30 v1.0a).
 %
 % This file may be distributed and/or modified
 %
@@ -31,7 +30,7 @@
 % !请勿轻易改动此文档中代码.
 %%%% ----------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[1995/12/01]
-\ProvidesPackage{beamerthemescu}[2026/06/26 v2.1g, SCU Beamer Theme(Main Theme)]
+\ProvidesPackage{beamerthemescu}[2026/12/20 v2.1h, SCU Beamer Theme(Main Theme)]
 %%%% ----------------------------------------------------------------
 
 
@@ -152,18 +151,24 @@
 % Declare of Options
 % Confirmed in v2.1e(2026/06/16).
 % Established in v1.0a(2021/12/03).
-% Updated in v1.1a(2021/12/31), v1.2a(2022/03/10), v1.3a(2022/03/16), v1.3b(2022/04/13), v1.3c(2024/04/16), v1.3d(2024/05/18), v1.3e(2024/10/31), v2.1b(2025/10/06), v2.1c(2026/05/20), v2.1d(2026/06/15), v2.1e(2026/06/16).
+% Updated in v1.1a(2021/12/31), v1.2a(2022/03/10), v1.3a(2022/03/16), v1.3b(2022/04/13), v1.3c(2024/04/16), v1.3d(2024/05/18), v1.3e(2024/10/31), v2.1b(2025/10/06), v2.1c(2026/05/20), v2.1d(2026/06/15), v2.1e(2026/06/16), v2.1h(2026/12/20).
 % ----------------
 % CMD:: \DeclareOptionBeamer  - 声明参数.
 % CMD:: \ExecuteOptionsBeamer - 预执行参数.
 % CMD:: \ProcessOptionsBeamer - 处理参数.
 % ----------------
+% 于 v2.1h(2026/12/20) 在该部分声明并校验 ColorDisplay 与 FontTheme 选项.
+% ----------------
 % 定义新的 if.
 \newif\ifbeamer@scu@contentmuticols
 
 % KEY:: ColorDisplay [PASSTO:: beamercolorthemescu.sty].
-% VALUE:: JXred | BSblue.
-\DeclareOptionBeamer{ColorDisplay}{\PassOptionsToPackage{ColorDisplay={#1}}{beamercolorthemescu}}
+% VALUE:: JXred | BSblue | Custom.
+\DeclareOptionBeamer{ColorDisplay}
+  {
+    \__scu_error_option_check:nnn {ColorDisplay}{#1} { JXred, BSblue, Custom }
+    \PassOptionsToPackage{ColorDisplay={#1}}{beamercolorthemescu}
+  }
 % KEY:: BlockDisplay.
 % VALUE:: colorful | followtheme | allgrey.
 \DeclareOptionBeamer{BlockDisplay}{\def\beamer@scu@BlockDisplay{#1}}
@@ -187,7 +192,23 @@
 \DeclareOptionBeamer{LogoWidth}{\PassOptionsToPackage{LogoWidth={#1}}{beamerouterthemescu}}
 % KEY:: FontTheme [PASSTO:: beamerfontthemescu.sty].
 % VALUE:: Auto | Ubuntu | Win | Mac | Fandol | Source-Han | Source-Han(Local) | ZhongYi(Local) | Custom.
-\DeclareOptionBeamer{FontTheme}{\PassOptionsToPackage{FontTheme={#1}}{beamerfontthemescu}}
+\DeclareOptionBeamer{FontTheme}
+  {
+    \__scu_error_option_check:nnn {FontTheme}{#1}
+      {
+        Auto, Ubuntu, Win, Mac, Fandol, Source-Han,
+        Source-Han(Local), ZhongYi(Local), Custom
+      }
+    \str_if_eq:nnT {#1} { Custom }
+      {
+        \cs_if_exist:NF \beamer@scu@fontextend
+          {
+            \__scu_error_prepare_fatal:
+            \msg_fatal:nn { beamerthemescu } { custom-fonttheme }
+          }
+      }
+    \PassOptionsToPackage{FontTheme={#1}}{beamerfontthemescu}
+  }
 % KEY:: MathFont [PASSTO:: beamerfontthemescu.sty].
 % VALUE:: XITS | LM | <custom>.
 \DeclareOptionBeamer{MathFont}{\PassOptionsToPackage{MathFont={#1}}{beamerfontthemescu}}
@@ -231,6 +252,7 @@
   \ExecuteOptionsBeamer{BIBStyle=biber-gb7714}
 \fi
 \ProcessOptionsBeamer
+\ExplSyntaxOff
 % ----------------
 
 
