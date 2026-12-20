@@ -74,6 +74,7 @@
 % 于 v1.3e(2024/10/31) 修改 beamerthemescu.sty 中 Miniframe Layout 并合并于此.
 % 于 v2.1b(2025/10/06) 更改 Tikz 节点描述为中文, 更直观; 使用 picture 环境替换此前所用 tikz 环境定位及绘制 Headline.
 % 于 v2.1c(2026/05/20) 缩减 DIMEN, BOX 等变量名的长度 (由 beamer@scu@xxx 改为 scu@xxx, 更直观); 使用曲线函数重绘原直角梯形图形, 部分采用渐变过渡.
+% 于 v2.1h(2026/12/20) 新增 \l__scu_outer_sec_bar_fix_wd_dim, 修复使用图形绘制所用 Headline secbar 宽度时, 页眉章节栏左侧空白过大.
 % ----------------
 % CMD:: \newdimen   - 创建长度寄存器.
 % CMD:: \newbox - 创建盒子.
@@ -81,25 +82,12 @@
 % ----------------
 % FORMAT:: section [cn - ALL; en - CURRENT] | subsection (with mini-frames).
 % ----------------
-% DIMEN:: Headline 高度 - ht@headline.
-\newdimen\scu@ht@headline
-\scu@ht@headline=13pt
-% DIMEN:: Headline 页边距宽度 - wd@headlineskip.
-\newdimen\scu@wd@headlineskip
-\scu@wd@headlineskip=9pt
-% DIMEN:: 章节导航栏宽度 - wd@secbar.
-\newdimen\scu@wd@secbar
-\if\EqualOptionsBeamer{LanguageMode}{cn}%
-  \scu@wd@secbar=0.64\paperwidth%
-\else\if\EqualOptionsBeamer{LanguageMode}{en}%
-  \scu@wd@secbar=0.52\paperwidth%
-\fi\fi
-% DIMEN:: 小节-标题分隔线宽度 - wd@sectotitleline.
-\newdimen\scu@wd@sectotitleline
-\scu@wd@sectotitleline=\dimexpr\the\paperwidth-\scu@wd@secbar-30pt\relax
-% DIMEN:: 小节导航栏宽度 - wd@sectotitleline.
-\newdimen\scu@wd@subsecbar
-\scu@wd@subsecbar=0pt
+% DIMEN:: 章节导航栏宽度(fix)修复前部过宽 - \l__scu_outer_sec_bar_fix_wd_dim.
+\dim_new:N \l__scu_outer_sec_bar_fix_wd_dim
+\dim_set:Nn \l__scu_outer_sec_bar_fix_wd_dim
+  {
+    \l__scu_outer_sec_bar_wd_dim + 5pt
+  }
 
 % BOX:: 章节导航栏盒子 - box@secbar.
 \newbox\scu@box@secbar
