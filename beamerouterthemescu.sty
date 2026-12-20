@@ -61,6 +61,55 @@
 % ----------------
 
 
+% ----------------
+% Declare of Curve
+% Confirmed in v2.1h(2026/12/20).
+% Established in v2.1h(2026/12/20).
+% ----------------
+% 于 v2.1h(2026/12/20) 从 Beamer Theme Headline Layout 中抽出, 供 Headline 与 Footline 共用.
+% ----------------
+% 定义 Curve 函数.
+%% 参考::
+%% https://www.desmos.com/calculator/b2ojducp8y
+% DEF:: 计算三周期曲线半径 r=(2+2^(sin(3θ)))/2 - \__scu_outer_curve_three:n.
+% #1:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_three:n #1 {(2+2^(sin(3*(#1))))/2}             % r=(2+2^(sin(3θ)))/2
+% DEF:: 计算三周期相移曲线半径 r=(2+2^(sin(3(θ+π))))/2 - \__scu_outer_curve_three_shift:n.
+% #1:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_three_shift:n #1 {(2+2^(sin(3*(#1+180))))/2}   % r=(2+2^(sin(3*(θ+π))))/2
+% DEF:: 计算五周期曲线半径 r=(2+2^(sin(5θ)))/2 - \__scu_outer_curve_five:n.
+% #1:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_five:n #1 {(2+2^(sin(5*(#1))))/2}              % r=(2+2^(sin(5θ)))/2
+% DEF:: 计算五周期相移曲线半径 r=(2+2^(sin(5(θ+π))))/2 - \__scu_outer_curve_five_shift:n.
+% #1:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_five_shift:n #1 {(2+2^(sin(5*(#1+180))))/2}    % r=(2+2^(sin(5*(θ+π))))/2
+
+% DEF:: 按曲线类型选择半径函数并计算 - \__scu_outer_curve_radius:nn.
+% #1:: 曲线类型 (curve type), 如 three, three_shift, five, five_shift.
+% #2:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_radius:nn #1#2
+  { \cs:w __scu_outer_curve_#1:n \cs_end: {#2} }% 根据 #1 动态选择半径函数, 并用 #2 (角度 θ) 求值.
+
+% TL:: 保存曲线纵向偏移与归一化常量 - \c__scu_outer_curve_y_cut_tl.
+\tl_const:Nn \c__scu_outer_curve_y_cut_tl {0.88}% y_cut, 用于纵向平移和归一化曲线形状.
+% DEF:: 计算曲线横向坐标 x=r(θ)cosθ/(2-y_cut) - \__scu_outer_curve_x:nn.
+% #1:: 曲线类型 (curve type), 如 three, three_shift, five, five_shift.
+% #2:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_x:nn #1#2
+  { ((\__scu_outer_curve_radius:nn {#1}{#2}*cos(#2))/(2-\c__scu_outer_curve_y_cut_tl)) }
+% DEF:: 曲线在 y 轴上方时计算曲线纵向坐标 y=(r(θ)sinθ-y_cut)/(2-y_cut) - \__scu_outer_curve_y_up:nn.
+% #1:: 曲线类型 (curve type), 如 three, three_shift, five, five_shift.
+% #2:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_y_up:nn #1#2
+  { ((\__scu_outer_curve_radius:nn {#1}{#2}*sin(#2)-\c__scu_outer_curve_y_cut_tl)/(2-\c__scu_outer_curve_y_cut_tl)) }
+% DEF:: 曲线在 y 轴下方时计算曲线纵向坐标 y=(r(θ)sinθ+y_cut)/(2-y_cut) - \__scu_outer_curve_y_down:nn.
+% #1:: 曲线类型 (curve type), 如 three, three_shift, five, five_shift.
+% #2:: 极角 (angle, degree), 如 \x.
+\cs_new:Npn \__scu_outer_curve_y_down:nn #1#2
+  { ((\__scu_outer_curve_radius:nn {#1}{#2}*sin(#2)+\c__scu_outer_curve_y_cut_tl)/(2-\c__scu_outer_curve_y_cut_tl)) }
+% ----------------
+
+
 \mode<presentation>
 
 
@@ -88,25 +137,7 @@
   {
     \l__scu_outer_sec_bar_wd_dim + 5pt
   }
-
-% BOX:: 章节导航栏盒子 - box@secbar.
-\newbox\scu@box@secbar
-% BOX:: 小节导航栏盒子 - box@subsecbar.
-\newbox\scu@box@subsecbar
-% BOX:: 迷你帧盒子 - box@miniframes.
-\newbox\scu@box@miniframes
-
-% 定义 Curve 函数.
-%% 参考::
-%% https://www.desmos.com/calculator/b2ojducp8y
-\def\RCurveT#1{(2+2^(sin(3*(#1))))/2}% r=(2+2^(sin(3θ)))/2
-\def\RCurveTP#1{(2+2^(sin(3*(#1+180))))/2}% r=(2+2^(sin(3*(θ+π))))/2
-\def\RCurveF#1{(2+2^(sin(5*(#1))))/2}% r=(2+2^(sin(5θ))/2
-\def\RCurveFP#1{(2+2^(sin(5*(#1+180))))/2}% r=(2+2^(sin(5*(θ+π))))/2
-\def\ycut{0.88}%
-\def\RCurveX#1#2{((\csname RCurve#1\endcsname{#2}*cos(#2))/(2-\ycut))}% 定位 x
-\def\RCurveYU#1#2{((\csname RCurve#1\endcsname{#2}*sin(#2)-\ycut)/(2-\ycut))}% 定位 y, 图形在 y 轴上方
-\def\RCurveYD#1#2{((\csname RCurve#1\endcsname{#2}*sin(#2)+\ycut)/(2-\ycut))}% 定位 y, 图形在 y 轴下方
+% DIMEN:: 小节-标题分隔线宽度 - \l__scu_outer_subsec_to_title_line_wd_dim.
 
 % SAVEBOX:: TikZ Headline 底图盒子 - box@headlinebg.
 \newsavebox{\scu@box@headlineBg}%
